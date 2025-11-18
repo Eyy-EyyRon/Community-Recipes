@@ -1,59 +1,127 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Community Recipes — Laravel JSON:API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+This repository is a Laravel-based backend for a community recipe sharing platform. It exposes JSON:API-compliant endpoints for managing recipes, tags, ratings, media uploads, and includes search powered by Laravel Scout + Meilisearch.
 
-## About Laravel
+This `README.md` consolidates the project purpose, quick start, key structure, and pointers for developers. Other top-level documentation files have been consolidated here to keep the repo tidy.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Quick overview
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Framework: Laravel (app/ contains the code)
+- API style: JSON:API (routes and controllers under `routes/api.php` and `app/Http/Controllers/JsonApi`)
+- Search: Laravel Scout + Meilisearch
+- Media: Spatie Media Library
+- Auth: Laravel Sanctum
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Quick start (development)
 
-## Learning Laravel
+1. Clone the repository and enter the directory:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+   ```bash
+   git clone <repository-url>
+   cd "Community Recipes"
+   ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+2. Install PHP & JS dependencies:
 
-## Laravel Sponsors
+   ```bash
+   composer install
+   npm install
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+3. Copy env and generate key:
 
-### Premium Partners
+   ```bash
+   cp .env.example .env  # (PowerShell: Copy-Item .env.example .env)
+   php artisan key:generate
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+4. Configure `.env` (database, Meilisearch credentials). Example entries:
+
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=community_recipes
+   DB_USERNAME=your_username
+   DB_PASSWORD=your_password
+
+   SCOUT_DRIVER=meilisearch
+   MEILISEARCH_HOST=http://127.0.0.1:7700
+   MEILISEARCH_KEY=your_master_key
+   ```
+
+5. Run migrations and (optionally) seeders:
+
+   ```bash
+   php artisan migrate
+   php artisan db:seed
+   ```
+
+6. (Optional) Import searchable models into Meilisearch:
+
+   ```bash
+   php artisan scout:import "App\Models\Recipe"
+   ```
+
+7. Build frontend assets (if modifying JS/CSS):
+
+   ```bash
+   npm run dev
+   ```
+
+8. Run the app locally:
+
+   ```bash
+   php artisan serve
+   ```
+
+## What this system contains (key locations)
+
+- `app/Models` — Eloquent models (Recipe, Tag, Rating, User)
+- `app/Http/Controllers/JsonApi/V1` — JSON:API controllers for v1 of the API
+- `routes/api.php` — API route definitions
+- `database/migrations` — schema for users, recipes, tags, ratings, pivot tables
+- `resources/js` and `resources/css` — front-end assets (if used)
+- `tests` — PHPUnit tests (Feature and Unit)
+
+## Important concepts
+
+- Recipes include rich nutrition fields (calories, protein, carbs, fat, fiber, sugar, sodium).
+- The API follows JSON:API formats for resources and relationships.
+- Moderation flows: recipes have `is_published` and `is_approved` (with approver references).
+- Search uses Meilisearch for fast search-as-you-type and filtering.
+- Media uploads are handled via Spatie Media Library with collections (images, gallery).
+
+## Running tests
+
+Run the test suite with:
+
+   ```bash
+   php artisan test
+   ```
+
+## Developer notes
+
+- Routes: inspect `routes/api.php` to see versioning and route groups (e.g., `/api/v1`).
+- Models: check `app/Models/Recipe.php` and relationships with Tag and Rating.
+- To add new searchable fields, update the model's Scout configuration and re-import indexes.
+
+## Packages of interest
+
+- Laravel Scout + Meilisearch — full-text search
+- Spatie Media Library — media handling and conversions
+- CloudCreativity / Laravel JSON:API (or similar package) — JSON:API support
+- Laravel Sanctum — API authentication
 
 ## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+If you plan to contribute, please:
 
-## Code of Conduct
+1. Fork the repository.
+2. Create a feature branch.
+3. Run tests and linters locally.
+4. Open a pull request with a clear description.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Note: I consolidated the top-level documentation into this single `README.md` and removed the other top-level docs to keep the repo tidy. If you'd prefer a different layout (e.g., docs/ folder) or to restore any removed doc, tell me which and I will revert or move it.
